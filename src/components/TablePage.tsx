@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { askText } from '../dialogs';
-import { dismissInstall, installDismissed, useInstallPrompt } from '../install';
+import { dismissInstall, installDismissed, needsIosInstallHint, useInstallPrompt } from '../install';
 import { forgetTable, rememberTable, useMyName, setMyName } from '../me';
 import type { Item, Store, StoreError, Table } from '../store';
 import {
@@ -48,6 +48,7 @@ export function TablePage({ store, tableId, demo }: Props) {
   const endRef = useRef<HTMLDivElement>(null);
   const { canInstall, install } = useInstallPrompt();
   const [installHidden, setInstallHidden] = useState(installDismissed);
+  const [iosHint] = useState(needsIosInstallHint);
 
   useEffect(() => {
     setTable(undefined);
@@ -244,15 +245,24 @@ export function TablePage({ store, tableId, demo }: Props) {
             Demoläge: listan sparas bara i den här webbläsaren och delas inte med någon.
           </p>
         )}
-        {canInstall && !installHidden && (
+        {(canInstall || iosHint) && !installHidden && (
           <div class="callout">
             <div class="grow">
               <strong>Lägg Julbordet på hemskärmen</strong>
-              <p class="muted">Öppnas som en app, direkt på det här julbordet.</p>
+              {canInstall ? (
+                <p class="muted">Öppnas som en app, direkt på det här julbordet.</p>
+              ) : (
+                <p class="muted">
+                  Tryck på <ShareIcon /> <strong>Dela</strong> i webbläsaren och välj{' '}
+                  <strong>Lägg till på hemskärmen</strong>.
+                </p>
+              )}
             </div>
-            <button class="primary" onClick={() => void install()}>
-              Installera
-            </button>
+            {canInstall && (
+              <button class="primary" onClick={() => void install()}>
+                Installera
+              </button>
+            )}
             <button
               class="icon"
               aria-label="Inte nu"
@@ -387,5 +397,21 @@ export function TablePage({ store, tableId, demo }: Props) {
 
       <Toast toast={toast} onDismiss={dismissToast} />
     </>
+  );
+}
+
+/** The iOS share glyph, so the hint points at the button people actually see. */
+function ShareIcon() {
+  return (
+    <svg class="share-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path
+        d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
   );
 }

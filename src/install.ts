@@ -76,3 +76,22 @@ export function dismissInstall(): void {
     // Private mode or storage blocked: the callout simply shows again next time.
   }
 }
+
+/**
+ * iOS never fires beforeinstallprompt: the only way onto the home screen is
+ * the share sheet, which nobody finds unprompted. So iPhones and iPads get a
+ * callout that says where to tap. Not shown once installed, and not in the
+ * in-app browsers of chat apps, whose share sheets lack the option.
+ */
+export function needsIosInstallHint(): boolean {
+  if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+  const ua = navigator.userAgent;
+  // iPadOS reports itself as a Mac; the touch points give it away.
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!ios) return false;
+  if (/FBAN|FBAV|Instagram|Line\/|Snapchat/.test(ua)) return false;
+  const standalone =
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches;
+  return !standalone;
+}

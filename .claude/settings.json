@@ -1,0 +1,53 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "for d in \"$(git rev-parse --show-toplevel 2>/dev/null)\" \"${CLAUDE_PROJECT_DIR:-}\" \"$PWD\"; do [ -f \"$d/.claude/hooks/ada.sh\" ] && exec bash \"$d/.claude/hooks/ada.sh\"; done; exit 0",
+            "statusMessage": "Checking long-term memory against that command...",
+            "timeout": 15,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "for d in \"$(git rev-parse --show-toplevel 2>/dev/null)\" \"${CLAUDE_PROJECT_DIR:-}\" \"$PWD\"; do [ -f \"$d/.claude/hooks/ada.sh\" ] && exec bash \"$d/.claude/hooks/ada.sh\"; done; exit 0",
+            "statusMessage": "Long-term memory: protocol and store digest...",
+            "timeout": 15,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "for d in \"$(git rev-parse --show-toplevel 2>/dev/null)\" \"${CLAUDE_PROJECT_DIR:-}\" \"$PWD\"; do [ -f \"$d/.claude/hooks/ada.sh\" ] && exec bash \"$d/.claude/hooks/ada.sh\"; done; exit 0",
+            "statusMessage": "Checking long-term memory...",
+            "timeout": 15,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "for d in \"$(git rev-parse --show-toplevel 2>/dev/null)\" \"${CLAUDE_PROJECT_DIR:-}\" \"$PWD\"; do [ -f \"$d/.claude/hooks/ada.sh\" ] && exec bash \"$d/.claude/hooks/ada.sh\"; done; exit 0",
+            "statusMessage": "Recalling long-term memory...",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}

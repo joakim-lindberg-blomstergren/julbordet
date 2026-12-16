@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Julbordet has no sign-in. A table's id is a 24-character random secret that
+// travels in the shared link: whoever knows it may read and edit that table,
+// and nobody can list tables to find one. Everything else is denied.
+//
+// Publish from the Firebase console (Firestore Database -> Rules) or with
+// `npx firebase-tools deploy --only firestore:rules`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validTable(d) {
+      return d.keys().hasOnly(['name', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.createdAt is timestamp;
+    }
+
+    function validItem(d) {
+      return d.keys().hasOnly(['name', 'by', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && d.by is string && d.by.size() <= 40
+        && d.createdAt is timestamp;
+    }
+
+    match /tables/{tableId} {
+      // get, not read: a single table by id, never a query over all of them.
+      allow get: if true;
+      allow create: if tableId.matches('^[a-z0-9]{24}$') && validTable(request.resource.data);
+      allow update: if validTable(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      match /items/{itemId} {
+        allow read, delete: if true;
+        allow create, update: if validItem(request.resource.data)
+          && exists(/databases/$(database)/documents/tables/$(tableId));
+      }
+    }
+  }
+}

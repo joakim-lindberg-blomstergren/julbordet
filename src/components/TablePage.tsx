@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { askText } from '../dialogs';
 import { dismissInstall, installDismissed, needsIosInstallHint, useInstallPrompt } from '../install';
-import { forgetOpened, openedTables, recordOpened } from '../history';
+import { forgetOpened, openedTables, recordOpened, renameOpened } from '../history';
 import { forgetTable, rememberTable, useMyName, setMyName } from '../me';
 import type { Item, Store, StoreError, Table } from '../store';
 import {
@@ -63,12 +63,17 @@ export function TablePage({ store, tableId, demo }: Props) {
     };
   }, [store, tableId]);
 
-  // Only a table that exists is worth coming back to.
+  // Only a table that exists is worth coming back to. It counts as opened
+  // once: later snapshots also reach background tabs, and must not move it
+  // ahead of a table opened since.
+  const recorded = useRef(false);
   useEffect(() => {
-    if (table) {
-      // table.id, not tableId: right after a switch the old table is still here.
-      rememberTable(table.id);
+    if (table && !recorded.current) {
+      recorded.current = true;
+      rememberTable(tableId);
       recordOpened(table, demo);
+    } else if (table) {
+      renameOpened(table, demo);
     } else if (table === null) {
       forgetOpened(tableId, demo);
     }

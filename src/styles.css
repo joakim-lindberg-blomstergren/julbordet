@@ -240,14 +240,14 @@ h1 {
 .menu button {
   text-align: left;
   border-radius: 0;
-  padding: 0 16px;
+  padding: 8px 16px;
 }
 
 .menu a {
   display: flex;
   align-items: center;
   min-height: var(--tap);
-  padding: 0 16px;
+  padding: 8px 16px;
   overflow-wrap: anywhere;
 }
 

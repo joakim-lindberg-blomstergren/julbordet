@@ -17,7 +17,7 @@ function useHash(): string {
   return hash;
 }
 
-function Routes({ backend }: { backend: Backend }) {
+export function Routes({ backend }: { backend: Backend }) {
   const hash = useHash();
   // #/t/<secret id> is a table; the id is the whole of the access control.
   const match = /^#\/t\/([^/?]+)/.exec(hash);
@@ -29,7 +29,10 @@ function Routes({ backend }: { backend: Backend }) {
     if (resume) location.replace(`#/t/${resume}`);
   }, [resume]);
 
-  if (tableId) return <TablePage store={backend.store} tableId={tableId} demo={backend.demo} />;
+  // Keyed, so one table's state (draft, Undo, "no such table") never reaches the next.
+  if (tableId) {
+    return <TablePage key={tableId} store={backend.store} tableId={tableId} demo={backend.demo} />;
+  }
   if (resume) return null;
   return <StartPage store={backend.store} />;
 }

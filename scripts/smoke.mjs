@@ -19,8 +19,19 @@ function findChrome() {
 }
 
 const port = 4174;
-const server = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], {
-  stdio: 'ignore',
+// Vite itself, not npx: killing npx leaves the server behind on the port, and
+// the next run would then test that old build.
+const server = spawn(
+  process.execPath,
+  ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort'],
+  { stdio: 'ignore' },
+);
+let closing = false;
+server.on('exit', (code) => {
+  if (!closing) {
+    console.error(`vite preview exited with ${code}; is port ${port} already in use?`);
+    process.exit(1);
+  }
 });
 const url = `http://localhost:${port}/?demo`;
 for (let i = 0; i < 50; i++) {
@@ -142,8 +153,10 @@ try {
   const earlier = menu.getByRole('group', { name: 'Tidigare julbord' }).getByRole('menuitem');
   await expectCount(earlier, 1, 'one earlier table, without the current one');
   await shot('8-earlier');
+  await page.getByLabel('Vad tar du med?').fill('utkast', { force: true });
   await earlier.first().click();
   await expectCount(page.getByRole('listitem'), 5, 'the earlier table opens with its rows');
+  check((await page.getByRole('textbox').inputValue()) === '', 'a draft does not follow to another table');
   check(page.url() === tableUrl, `earlier table opens its own link (${page.url()})`);
   await page.getByRole('button', { name: 'Meny' }).click();
   check((await earlier.allTextContents()).join() === 'Nyårsafton', 'the table just left is listed by its own name');
@@ -159,6 +172,7 @@ try {
   await shot('7-missing');
 } finally {
   await browser.close();
+  closing = true;
   server.kill();
 }
 

@@ -34,6 +34,14 @@ export function recordOpened(table: Table, demo: boolean): void {
   save([{ id: table.id, name: table.name }, ...rest], demo);
 }
 
+/** Updates the name of a listed table where it stands. */
+export function renameOpened(table: Table, demo: boolean): void {
+  const tables = openedTables(demo);
+  if (tables.some((t) => t.id === table.id && t.name !== table.name)) {
+    save(tables.map((t) => (t.id === table.id ? { id: t.id, name: table.name } : t)), demo);
+  }
+}
+
 /** Drops a table the server says is gone. */
 export function forgetOpened(id: string, demo: boolean): void {
   const tables = openedTables(demo);

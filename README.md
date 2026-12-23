@@ -20,6 +20,9 @@ pencilled in by another guest taps their own name and finds their rows.
   needed ("Behövs"); the choice sticks, so a host can type the whole wish list
   in one go.
 - ⋯ → "Dela länken" opens the phone's share sheet with the table's link.
+- ⋯ → "Tidigare julbord" lists the other tables this phone has opened, latest
+  first. The list is kept in the browser only; nobody can look up a table they
+  have not had the link to.
 - Installed to the home screen, the app reopens the last table it was at.
 
 The interface is in Swedish; code, comments and these docs stay in English.

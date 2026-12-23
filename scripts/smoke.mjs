@@ -130,6 +130,24 @@ try {
   check(page.url() === tableUrl, `bare address reopens the last table (${page.url()})`);
   await expectCount(page.getByRole('listitem'), 5, 'five rows after reload');
 
+  // The menu lists other tables opened on this phone, and only those.
+  const menu = page.getByRole('menu');
+  await page.getByRole('button', { name: 'Meny' }).click();
+  await expectCount(menu.getByText('Tidigare julbord'), 0, 'no earlier tables while only one was opened');
+  await page.getByRole('menuitem', { name: 'Nytt julbord' }).click();
+  await page.getByLabel('Julbordets namn').fill('Nyårsafton');
+  await page.getByRole('button', { name: 'Skapa julbord' }).click();
+  await page.getByRole('heading', { name: 'Nyårsafton' }).waitFor();
+  await page.getByRole('button', { name: 'Meny' }).click();
+  const earlier = menu.getByRole('group', { name: 'Tidigare julbord' }).getByRole('menuitem');
+  await expectCount(earlier, 1, 'one earlier table, without the current one');
+  await shot('8-earlier');
+  await earlier.first().click();
+  await expectCount(page.getByRole('listitem'), 5, 'the earlier table opens with its rows');
+  check(page.url() === tableUrl, `earlier table opens its own link (${page.url()})`);
+  await page.getByRole('button', { name: 'Meny' }).click();
+  check((await earlier.allTextContents()).join() === 'Nyårsafton', 'the table just left is listed by its own name');
+
   // A link that is not a table lands on the start page; an unknown id says so.
   await page.goto(`${url}#/t/short`);
   await page.reload();

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { askText } from '../dialogs';
 import { dismissInstall, installDismissed, needsIosInstallHint, useInstallPrompt } from '../install';
+import { forgetOpened, openedTables, recordOpened } from '../history';
 import { forgetTable, rememberTable, useMyName, setMyName } from '../me';
 import type { Item, Store, StoreError, Table } from '../store';
 import {
@@ -64,8 +65,14 @@ export function TablePage({ store, tableId, demo }: Props) {
 
   // Only a table that exists is worth coming back to.
   useEffect(() => {
-    if (table) rememberTable(tableId);
-  }, [table, tableId]);
+    if (table) {
+      // table.id, not tableId: right after a switch the old table is still here.
+      rememberTable(table.id);
+      recordOpened(table, demo);
+    } else if (table === null) {
+      forgetOpened(tableId, demo);
+    }
+  }, [table, tableId, demo]);
 
   useEffect(() => {
     document.title = table ? `${table.name} – Julbordet` : 'Julbordet';
@@ -202,6 +209,7 @@ export function TablePage({ store, tableId, demo }: Props) {
     setMenuOpen(false);
     fn();
   };
+  const earlier = menuOpen ? openedTables(demo).filter((t) => t.id !== tableId) : [];
   const total = items.length;
   const taken = total - grouped.open.length;
 
@@ -234,6 +242,18 @@ export function TablePage({ store, tableId, demo }: Props) {
               <a role="menuitem" href="#/ny" onClick={() => setMenuOpen(false)}>
                 Nytt julbord
               </a>
+              {earlier.length > 0 && (
+                <div class="menu-group" role="group" aria-labelledby="earlier-tables">
+                  <div class="menu-label" id="earlier-tables">
+                    Tidigare julbord
+                  </div>
+                  {earlier.map((t) => (
+                    <a role="menuitem" key={t.id} href={`#/t/${t.id}`} onClick={() => setMenuOpen(false)}>
+                      {t.name}
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </>
         )}
